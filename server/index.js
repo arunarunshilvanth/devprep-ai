@@ -11,7 +11,10 @@ const app = express();
 app.use(express.json());
 
 app.use(cors({
-  origin: 'https://devprep-ai.vercel.app',
+  origin: [
+    'http://localhost:5173',
+    'https://devprep-ai-one.vercel.app'
+  ],
   credentials: true
 }));
 

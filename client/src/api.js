@@ -1,9 +1,8 @@
-// WHY: axios instance with base URL set once
-// every API call in the app uses this — no need to repeat the URL
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: 'http://localhost:5000/api',
+  // WHY: use environment variable so it works both locally and in production
+  baseURL: `${import.meta.env.VITE_API_URL}/api`,
 });
 
 export default api;
