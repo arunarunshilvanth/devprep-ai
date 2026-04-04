@@ -17,7 +17,7 @@ function CodingAssistant() {
 
     try {
       const res = await fetch(
-        `${import.meta.env.VITE_API_URL}/api/interview/start`,
+        `${import.meta.env.VITE_API_URL}/api/interview/hint`,
         {
           method: "POST",
           headers: {
