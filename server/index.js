@@ -8,6 +8,10 @@ import connectDB from './config/db.js';
 
 const app = express();
 
+// WHY: Render uses a reverse proxy — we must trust it
+// otherwise express-rate-limit throws an error
+app.set('trust proxy', 1);
+
 app.use(express.json());
 
 app.use(cors({
