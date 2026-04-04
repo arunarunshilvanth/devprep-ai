@@ -13,7 +13,7 @@ function History() {
     const fetchHistory = async () => {
       try {
         const response = await fetch(
-          `${import.meta.env.VITE_API_URL}/api/interview/start`,
+          `${import.meta.env.VITE_API_URL}/api/interview/history`,
           {
             headers: {
               Authorization: "Bearer " + token,
