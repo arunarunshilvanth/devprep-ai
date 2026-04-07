@@ -3,12 +3,12 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import Interview from "./pages/Interview";
-import { useAuth } from "./context/AuthContext";
 import History from "./pages/History";
 import Problems from "./pages/Problems";
 import CodingAssistant from "./components/CodingAssistant";
+import Landing from "./pages/Landing";
+import { useAuth } from "./context/AuthContext";
 
-// Protect routes if user is not logged in
 function ProtectedRoute({ children }) {
   const { token } = useAuth();
   return token ? children : <Navigate to="/login" />;
@@ -17,13 +17,10 @@ function ProtectedRoute({ children }) {
 function App() {
   return (
     <>
-      {/* All your routes */}
       <Routes>
-        <Route path="/" element={<Navigate to="/login" />} />
-
+        <Route path="/" element={<Landing />} />
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-
         <Route
           path="/dashboard"
           element={
@@ -32,7 +29,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-
         <Route
           path="/interview"
           element={
@@ -41,7 +37,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-
         <Route
           path="/history"
           element={
@@ -50,7 +45,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-
         <Route
           path="/problems"
           element={
@@ -60,8 +54,6 @@ function App() {
           }
         />
       </Routes>
-
-      {/* 🔥 Floating AI Assistant (visible on all pages) */}
       <CodingAssistant />
     </>
   );
