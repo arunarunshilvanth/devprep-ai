@@ -52,7 +52,7 @@ function injectStyles() {
       padding: 14px 18px 14px 46px;
       color: #e2e8f0;
       font-family: 'DM Sans', sans-serif;
-      font-size: 14px;
+      font-size: 16px; /* prevents iOS zoom */
       font-weight: 400;
       outline: none;
       transition: all 0.25s;
@@ -72,6 +72,7 @@ function injectStyles() {
     #rg-root .rg-submit {
       width: 100%;
       padding: 15px;
+      min-height: 48px;
       border: none;
       border-radius: 12px;
       background: linear-gradient(135deg, #00e5ff, #7c3aed);
@@ -84,6 +85,7 @@ function injectStyles() {
       transition: all 0.25s;
       position: relative;
       overflow: hidden;
+      touch-action: manipulation;
     }
     #rg-root .rg-submit::before {
       content: '';
@@ -106,6 +108,25 @@ function injectStyles() {
     #rg-root .rg-side-badge {
       animation: rg-float 5s ease-in-out infinite;
     }
+
+    /* ── MOBILE: hide side badges, fix padding ── */
+    @media (max-width: 860px) {
+      #rg-root .rg-side-badge { display: none !important; }
+    }
+
+    @media (max-width: 480px) {
+      #rg-root .rg-page {
+        align-items: flex-start !important;
+        padding-top: 32px !important;
+      }
+      #rg-root .rg-inner-card {
+        padding: 28px 20px 24px !important;
+      }
+      #rg-root .rg-perks {
+        flex-wrap: wrap !important;
+        gap: 10px !important;
+      }
+    }
   `;
   document.head.appendChild(el);
 }
@@ -127,7 +148,7 @@ function getStrength(pw) {
   return { score, ...map[Math.min(score - 1, 3)] };
 }
 
-/* ── icons (inline SVG strings) ── */
+/* ── icons ── */
 const Icon = {
   user: (
     <svg
@@ -248,7 +269,6 @@ const Icon = {
   ),
 };
 
-/* ── FIX: Field component moved OUTSIDE Register so it's not recreated on every render ── */
 const Field = ({ cls, icon, children, hint }) => (
   <div className={cls} style={{ position: "relative" }}>
     <div
@@ -331,6 +351,7 @@ export default function Register() {
   return (
     <div
       id="rg-root"
+      className="rg-page"
       style={{
         minHeight: "100vh",
         background: "#06080f",
@@ -394,20 +415,17 @@ export default function Register() {
             animation: "rg-blob3 20s ease-in-out infinite alternate",
           }}
         />
-        {/* grid */}
         <div
           style={{
             position: "fixed",
             inset: 0,
-            backgroundImage: `
-            linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px)`,
+            backgroundImage: `linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px)`,
             backgroundSize: "44px 44px",
           }}
         />
       </div>
 
-      {/* ── floating side badges ── */}
+      {/* ── floating side badges — hidden on mobile via CSS ── */}
       <div
         className="rg-side-badge"
         style={{
@@ -460,6 +478,7 @@ export default function Register() {
           }}
         >
           <div
+            className="rg-inner-card"
             style={{
               background: "#0e1520",
               borderRadius: 23,
@@ -517,7 +536,6 @@ export default function Register() {
                   Interview prep platform
                 </div>
               </div>
-              {/* live dot */}
               <div
                 style={{
                   marginLeft: "auto",
@@ -742,7 +760,10 @@ export default function Register() {
               </div>
 
               {/* perks row */}
-              <div style={{ display: "flex", gap: 14, margin: "2px 0" }}>
+              <div
+                className="rg-perks"
+                style={{ display: "flex", gap: 14, margin: "2px 0" }}
+              >
                 {["Free forever", "AI-powered", "No spam"].map((t) => (
                   <div
                     key={t}

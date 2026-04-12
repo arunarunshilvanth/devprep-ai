@@ -15,6 +15,7 @@ function Problems() {
   const [filterDiff, setFilterDiff] = useState("all");
   const [filterCat, setFilterCat] = useState("all");
   const [search, setSearch] = useState("");
+  const [activeTab, setActiveTab] = useState("problem"); // "problem" | "editor" — mobile only
 
   const getAIHint = async () => {
     if (!selected) return;
@@ -117,7 +118,7 @@ function Problems() {
           overflow-x: hidden;
         }
 
-        /* BG */
+        /* ── BG ── */
         .pb-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
         .pb-blob {
           position: absolute; border-radius: 50%;
@@ -130,7 +131,7 @@ function Problems() {
           0%   { transform: scale(1) translate(0,0); }
           100% { transform: scale(1.12) translate(30px,25px); }
         }
-        .pb-grid {
+        .pb-grid-bg {
           position: fixed; inset: 0; pointer-events: none; z-index: 0;
           background-image:
             linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
@@ -138,7 +139,7 @@ function Problems() {
           background-size: 44px 44px;
         }
 
-        /* NAVBAR */
+        /* ── NAVBAR ── */
         .pb-nav {
           position: sticky; top: 0; z-index: 100;
           display: flex; align-items: center; justify-content: space-between;
@@ -172,10 +173,12 @@ function Problems() {
           font-family: 'DM Sans', sans-serif;
           font-size: 13px; font-weight: 500;
           cursor: pointer; transition: all 0.2s;
+          min-height: 40px;
+          touch-action: manipulation;
         }
         .pb-back-btn:hover { background: rgba(255,255,255,0.08); color: var(--text); transform: translateX(-2px); }
 
-        /* LAYOUT */
+        /* ── MAIN ── */
         .pb-main {
           position: relative; z-index: 1;
           max-width: 1200px; margin: 0 auto;
@@ -204,7 +207,7 @@ function Problems() {
         }
         .pb-subtitle { font-size: 14px; color: var(--muted); margin-top: 8px; }
 
-        /* SEARCH + FILTERS */
+        /* ── SEARCH + FILTERS ── */
         .pb-controls {
           display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
           margin-bottom: 28px;
@@ -218,10 +221,9 @@ function Problems() {
           border-radius: 10px;
           color: var(--text);
           font-family: 'DM Sans', sans-serif;
-          font-size: 13px;
+          font-size: 16px; /* 16px prevents iOS zoom */
           outline: none;
           transition: border-color 0.25s;
-          position: relative;
         }
         .pb-search::placeholder { color: var(--muted); }
         .pb-search:focus { border-color: rgba(0,229,255,0.35); }
@@ -240,6 +242,8 @@ function Problems() {
           font-size: 13px;
           cursor: pointer; outline: none;
           transition: border-color 0.2s;
+          min-height: 42px;
+          touch-action: manipulation;
         }
         .pb-filter-select:focus { border-color: rgba(0,229,255,0.35); }
         .pb-result-count {
@@ -248,7 +252,7 @@ function Problems() {
           padding: 6px 14px; border-radius: 99px; white-space: nowrap;
         }
 
-        /* PROBLEM GRID */
+        /* ── PROBLEM GRID ── */
         .pb-grid-list {
           display: grid;
           grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
@@ -263,6 +267,7 @@ function Problems() {
           transition: all 0.22s;
           position: relative; overflow: hidden;
           animation: pbFadeUp 0.6s cubic-bezier(0.16,1,0.3,1) both;
+          touch-action: manipulation;
         }
         .pb-problem-card::before {
           content: '';
@@ -323,6 +328,9 @@ function Problems() {
           animation: pbFadeUp 0.6s cubic-bezier(0.16,1,0.3,1) both;
         }
 
+        /* Mobile tabs (hidden on desktop) */
+        .pb-mobile-tabs { display: none; }
+
         /* LEFT PANEL */
         .pb-left-panel {
           display: flex; flex-direction: column; gap: 14px;
@@ -369,7 +377,7 @@ function Problems() {
           white-space: pre-wrap; word-break: break-word;
         }
 
-        /* RIGHT PANEL (editor) */
+        /* RIGHT PANEL */
         .pb-right-panel { display: flex; flex-direction: column; gap: 14px; }
 
         .pb-editor-wrap {
@@ -384,9 +392,7 @@ function Problems() {
           border-bottom: 1px solid var(--border);
         }
         .pb-editor-dots { display: flex; gap: 6px; }
-        .pb-editor-dot {
-          width: 10px; height: 10px; border-radius: 50%;
-        }
+        .pb-editor-dot { width: 10px; height: 10px; border-radius: 50%; }
         .pb-editor-lang {
           font-family: 'JetBrains Mono', monospace;
           font-size: 11px; color: var(--muted);
@@ -408,6 +414,8 @@ function Problems() {
           cursor: pointer;
           transition: all 0.25s;
           position: relative; overflow: hidden;
+          min-height: 48px;
+          touch-action: manipulation;
         }
         .pb-hint-btn:hover:not(:disabled) {
           background: linear-gradient(135deg, rgba(124,58,237,0.45), rgba(0,229,255,0.25));
@@ -417,7 +425,6 @@ function Problems() {
         }
         .pb-hint-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-        /* Spinner */
         .pb-spinner {
           width: 15px; height: 15px;
           border: 2px solid rgba(255,255,255,0.2);
@@ -427,7 +434,6 @@ function Problems() {
         }
         @keyframes pbSpin { to { transform: rotate(360deg); } }
 
-        /* HINT BOX */
         .pb-hint-box {
           background: var(--card);
           border: 1px solid rgba(0,229,255,0.18);
@@ -457,7 +463,6 @@ function Problems() {
           white-space: pre-wrap;
         }
 
-        /* Streaming cursor */
         .pb-cursor {
           display: inline-block;
           width: 2px; height: 14px;
@@ -467,22 +472,84 @@ function Problems() {
         }
         @keyframes pbBlink { 0%, 100% { opacity: 1; } 50% { opacity: 0; } }
 
-        /* ANIMATIONS */
         @keyframes pbFadeUp {
           from { opacity: 0; transform: translateY(20px); }
           to   { opacity: 1; transform: translateY(0); }
         }
 
-        /* RESPONSIVE */
+        /* ══════════════════════════════════
+           RESPONSIVE STYLES
+        ══════════════════════════════════ */
+
+        /* Tablet: stack detail view */
         @media (max-width: 900px) {
           .pb-detail { grid-template-columns: 1fr; }
           .pb-left-panel { position: static; }
         }
+
+        /* Tablet: tighter controls row */
+        @media (max-width: 700px) {
+          .pb-nav { padding: 0 20px; }
+          .pb-main { padding: 28px 16px 60px; }
+          .pb-title { font-size: 28px; }
+
+          /* Stack filters: search full width, selects side by side */
+          .pb-controls { flex-direction: column; align-items: stretch; }
+          .pb-search-wrap { min-width: 0; width: 100%; }
+          .pb-filter-row {
+            display: flex; gap: 10px;
+          }
+          .pb-filter-select { flex: 1; }
+          .pb-result-count { text-align: center; }
+        }
+
+        /* Mobile: single column grid + tab switcher in detail */
         @media (max-width: 560px) {
-          .pb-nav { padding: 0 16px; }
-          .pb-main { padding: 28px 14px 60px; }
-          .pb-title { font-size: 26px; }
-          .pb-grid-list { grid-template-columns: 1fr; }
+          .pb-nav { padding: 0 14px; height: 56px; }
+          .pb-nav-brand { font-size: 17px; }
+          .pb-nav-icon { width: 28px; height: 28px; font-size: 13px; }
+          .pb-back-btn { padding: 6px 12px; font-size: 12px; }
+
+          .pb-main { padding: 20px 12px 60px; }
+          .pb-title { font-size: 24px; }
+
+          /* Grid → single column */
+          .pb-grid-list { grid-template-columns: 1fr; gap: 10px; }
+          .pb-problem-card { padding: 18px 16px; }
+          .pb-card-title { font-size: 14px; }
+
+          /* Detail view: show tabs, hide panels based on active tab */
+          .pb-mobile-tabs {
+            display: flex;
+            margin-bottom: 16px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 4px;
+            gap: 4px;
+          }
+          .pb-tab-btn {
+            flex: 1; padding: 9px;
+            border: none; border-radius: 9px;
+            background: transparent;
+            color: var(--muted);
+            font-family: 'DM Sans', sans-serif;
+            font-size: 13px; font-weight: 500;
+            cursor: pointer; transition: all 0.2s;
+            touch-action: manipulation;
+          }
+          .pb-tab-btn.active {
+            background: rgba(0,229,255,0.1);
+            color: var(--accent);
+            border: 1px solid rgba(0,229,255,0.25);
+          }
+
+          /* Hide inactive tab panel */
+          .pb-left-panel.tab-hidden,
+          .pb-right-panel.tab-hidden { display: none; }
+
+          /* Shrink editor height on mobile */
+          .pb-editor-wrap .monaco-editor { min-height: 280px; }
         }
       `}</style>
 
@@ -492,7 +559,7 @@ function Problems() {
           <div className="pb-blob pb-blob-1" />
           <div className="pb-blob pb-blob-2" />
         </div>
-        <div className="pb-grid" />
+        <div className="pb-grid-bg" />
 
         {/* NAVBAR */}
         <nav className="pb-nav">
@@ -537,29 +604,40 @@ function Problems() {
                     onChange={(e) => setSearch(e.target.value)}
                   />
                 </div>
-                <select
-                  className="pb-filter-select"
-                  value={filterDiff}
-                  onChange={(e) => setFilterDiff(e.target.value)}
+                {/* Wrapped in a div so they sit side-by-side on mobile */}
+                <div
+                  className="pb-filter-row"
+                  style={{ display: "flex", gap: 10, width: "100%" }}
                 >
-                  {difficulties.map((d) => (
-                    <option key={d} value={d}>
-                      {d === "all" ? "All Difficulties" : d}
-                    </option>
-                  ))}
-                </select>
-                <select
-                  className="pb-filter-select"
-                  value={filterCat}
-                  onChange={(e) => setFilterCat(e.target.value)}
+                  <select
+                    className="pb-filter-select"
+                    style={{ flex: 1 }}
+                    value={filterDiff}
+                    onChange={(e) => setFilterDiff(e.target.value)}
+                  >
+                    {difficulties.map((d) => (
+                      <option key={d} value={d}>
+                        {d === "all" ? "All Difficulties" : d}
+                      </option>
+                    ))}
+                  </select>
+                  <select
+                    className="pb-filter-select"
+                    style={{ flex: 1 }}
+                    value={filterCat}
+                    onChange={(e) => setFilterCat(e.target.value)}
+                  >
+                    {categories.map((c) => (
+                      <option key={c} value={c}>
+                        {c === "all" ? "All Categories" : c}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div
+                  className="pb-result-count"
+                  style={{ width: "100%", textAlign: "center" }}
                 >
-                  {categories.map((c) => (
-                    <option key={c} value={c}>
-                      {c === "all" ? "All Categories" : c}
-                    </option>
-                  ))}
-                </select>
-                <div className="pb-result-count">
                   {filtered.length} problem{filtered.length !== 1 ? "s" : ""}
                 </div>
               </div>
@@ -578,6 +656,7 @@ function Problems() {
                         setSelected(problem);
                         setCode(problem.starterCode);
                         setHint("");
+                        setActiveTab("problem");
                       }}
                     >
                       <div className="pb-card-top">
@@ -611,8 +690,26 @@ function Problems() {
           ) : (
             /* ── DETAIL VIEW ── */
             <div className="pb-detail">
+              {/* Mobile tab switcher */}
+              <div className="pb-mobile-tabs" style={{ gridColumn: "1 / -1" }}>
+                <button
+                  className={`pb-tab-btn${activeTab === "problem" ? " active" : ""}`}
+                  onClick={() => setActiveTab("problem")}
+                >
+                  📄 Problem
+                </button>
+                <button
+                  className={`pb-tab-btn${activeTab === "editor" ? " active" : ""}`}
+                  onClick={() => setActiveTab("editor")}
+                >
+                  💻 Editor
+                </button>
+              </div>
+
               {/* LEFT: Problem info */}
-              <div className="pb-left-panel">
+              <div
+                className={`pb-left-panel${activeTab === "editor" ? " tab-hidden" : ""}`}
+              >
                 <div className="pb-panel">
                   <div className="pb-panel-label">Problem</div>
                   <div className="pb-detail-title">{selected.title}</div>
@@ -660,8 +757,11 @@ function Problems() {
               </div>
 
               {/* RIGHT: Editor + Hint */}
-              <div className="pb-right-panel">
-                {/* Editor */}
+              <div
+                className={`pb-right-panel${activeTab === "problem" ? " tab-hidden" : ""}`}
+                style={activeTab === "problem" ? {} : {}}
+              >
+                {/* On desktop both panels show; tab-hidden only applies on mobile via CSS */}
                 <div className="pb-editor-wrap">
                   <div className="pb-editor-header">
                     <div className="pb-editor-dots">
@@ -697,7 +797,6 @@ function Problems() {
                   />
                 </div>
 
-                {/* AI Hint button */}
                 <button
                   className="pb-hint-btn"
                   onClick={getAIHint}
@@ -712,7 +811,6 @@ function Problems() {
                   )}
                 </button>
 
-                {/* Hint display */}
                 {(hint || hinting) && (
                   <div className="pb-hint-box">
                     <div className="pb-hint-header">

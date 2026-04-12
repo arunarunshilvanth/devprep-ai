@@ -44,6 +44,7 @@ function Login() {
           justify-content: center;
           overflow: hidden;
           position: relative;
+          padding: 24px 16px;
         }
 
         /* Animated orbs */
@@ -91,7 +92,8 @@ function Login() {
         /* Card */
         .login-card {
           position: relative; z-index: 1;
-          width: 420px;
+          width: 100%;
+          max-width: 420px;
           padding: 52px 48px 44px;
           background: rgba(255,255,255,0.03);
           border: 1px solid rgba(255,255,255,0.08);
@@ -195,7 +197,8 @@ function Login() {
           border-radius: 12px;
           color: #f0eeff;
           font-family: 'Jost', sans-serif;
-          font-size: 14px; font-weight: 300;
+          font-size: 16px; /* 16px prevents iOS zoom on focus */
+          font-weight: 300;
           letter-spacing: 0.02em;
           outline: none;
           transition: all 0.3s ease;
@@ -241,6 +244,9 @@ function Login() {
           transition: transform 0.2s, box-shadow 0.3s, opacity 0.2s;
           box-shadow: 0 8px 32px rgba(124,91,255,0.4);
           display: flex; align-items: center; justify-content: center; gap: 8px;
+          /* Tap target: minimum 48px */
+          min-height: 48px;
+          touch-action: manipulation;
         }
         .login-btn:hover:not(:disabled) {
           transform: translateY(-2px);
@@ -286,6 +292,8 @@ function Login() {
           cursor: pointer;
           display: flex; align-items: center; justify-content: center; gap: 8px;
           transition: all 0.25s;
+          min-height: 44px;
+          touch-action: manipulation;
         }
         .login-social-btn:hover {
           background: rgba(255,255,255,0.08);
@@ -305,6 +313,34 @@ function Login() {
           transition: color 0.2s;
         }
         .login-register a:hover { color: #ff94c8; }
+
+        /* ── MOBILE RESPONSIVE ── */
+        @media (max-width: 480px) {
+          .login-page {
+            padding: 16px 12px;
+            align-items: flex-start;
+            padding-top: 40px;
+          }
+          .login-card {
+            padding: 36px 24px 32px;
+            border-radius: 20px;
+          }
+          .login-heading h1 {
+            font-size: 30px;
+          }
+          .login-logo {
+            margin-bottom: 28px;
+          }
+          .login-heading {
+            margin-bottom: 24px;
+          }
+          .login-social {
+            flex-direction: column;
+          }
+          .login-social-btn {
+            width: 100%;
+          }
+        }
       `}</style>
 
       <div className="login-page">

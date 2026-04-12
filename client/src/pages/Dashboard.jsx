@@ -78,6 +78,156 @@ function injectStyles() {
     #dp-root .dp-h1-reveal { animation: dp-fadeup 0.7s cubic-bezier(0.16,1,0.3,1) both; }
     #dp-root .dp-stats-reveal { animation: dp-fadeup 0.7s 0.12s cubic-bezier(0.16,1,0.3,1) both; }
     #dp-root .dp-bottom-reveal { animation: dp-fadeup 0.7s 0.22s cubic-bezier(0.16,1,0.3,1) both; }
+
+    /* ── HAMBURGER MENU ── */
+    #dp-root .dp-hamburger {
+      display: none;
+      flex-direction: column;
+      gap: 5px;
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 10px;
+      padding: 10px;
+      cursor: pointer;
+      z-index: 300;
+    }
+    #dp-root .dp-hamburger span {
+      display: block;
+      width: 20px;
+      height: 2px;
+      background: #e2e8f0;
+      border-radius: 2px;
+      transition: all 0.3s ease;
+    }
+
+    /* ── MOBILE DRAWER ── */
+    #dp-root .dp-mobile-nav {
+      display: none;
+      position: fixed;
+      top: 68px;
+      left: 0;
+      right: 0;
+      background: rgba(3,4,10,0.98);
+      backdrop-filter: blur(28px);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      padding: 16px;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 199;
+    }
+    #dp-root .dp-mobile-nav.open { display: flex; }
+    #dp-root .dp-mobile-navbtn {
+      padding: 12px 16px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      color: #e2e8f0;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      transition: background 0.2s;
+    }
+    #dp-root .dp-mobile-navbtn:hover { background: rgba(255,255,255,0.08); }
+    #dp-root .dp-mobile-logout {
+      padding: 12px 16px;
+      background: rgba(248,113,113,0.08);
+      border: 1px solid rgba(248,113,113,0.2);
+      border-radius: 12px;
+      color: #f87171;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+    }
+
+    /* ── RESPONSIVE BREAKPOINTS ── */
+
+    /* Tablet: 2-col stat grid, stacked bottom row */
+    @media (max-width: 900px) {
+      #dp-root .dp-stat-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+      }
+      #dp-root .dp-bottom-grid {
+        grid-template-columns: 1fr !important;
+      }
+      #dp-root .dp-main {
+        padding: 32px 20px 80px !important;
+      }
+    }
+
+    /* Mobile: single col everything, hamburger nav */
+    @media (max-width: 600px) {
+      #dp-root .dp-navbar {
+        padding: 0 16px !important;
+      }
+      #dp-root .dp-desktop-nav {
+        display: none !important;
+      }
+      #dp-root .dp-hamburger {
+        display: flex !important;
+      }
+      #dp-root .dp-stat-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 12px !important;
+      }
+      #dp-root .dp-stat-card {
+        padding: 18px 14px 16px !important;
+        border-radius: 18px !important;
+      }
+      #dp-root .dp-stat-number {
+        font-size: 34px !important;
+      }
+      #dp-root .dp-stat-icon {
+        width: 36px !important;
+        height: 36px !important;
+        font-size: 16px !important;
+        margin-bottom: 14px !important;
+      }
+      #dp-root .dp-hero-row {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 20px !important;
+      }
+      #dp-root .dp-hero-h1 {
+        font-size: 36px !important;
+      }
+      #dp-root .dp-clock {
+        width: 100% !important;
+        text-align: left !important;
+        padding: 14px 18px !important;
+      }
+      #dp-root .dp-clock-time {
+        font-size: 30px !important;
+      }
+      #dp-root .dp-main {
+        padding: 24px 14px 80px !important;
+      }
+      #dp-root .dp-watermark {
+        display: none !important;
+      }
+      #dp-root .dp-bottom-grid {
+        grid-template-columns: 1fr !important;
+        gap: 14px !important;
+      }
+      #dp-root .dp-section-label {
+        margin-bottom: 16px !important;
+      }
+      #dp-root .dp-hero {
+        margin-bottom: 32px !important;
+      }
+      #dp-root .dp-logo-text {
+        font-size: 16px !important;
+      }
+    }
   `;
   document.head.appendChild(el);
 }
@@ -89,6 +239,7 @@ export default function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [time, setTime] = useState(new Date());
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     injectStyles();
@@ -96,9 +247,7 @@ export default function Dashboard() {
       try {
         const r = await fetch(
           `${import.meta.env.VITE_API_URL}/api/interview/stats`,
-          {
-            headers: { Authorization: "Bearer " + token },
-          },
+          { headers: { Authorization: "Bearer " + token } },
         );
         setStats(await r.json());
       } catch (e) {
@@ -241,7 +390,7 @@ export default function Dashboard() {
         overflowX: "hidden",
       }}
     >
-      {/* Cursor spotlight */}
+      {/* Cursor spotlight — desktop only */}
       <div
         style={{
           position: "fixed",
@@ -268,7 +417,6 @@ export default function Dashboard() {
           overflow: "hidden",
         }}
       >
-        {/* Deep space background */}
         <div
           style={{
             position: "absolute",
@@ -277,8 +425,6 @@ export default function Dashboard() {
               "radial-gradient(ellipse at 20% 20%, rgba(139,92,246,0.12) 0%, transparent 50%), radial-gradient(ellipse at 80% 80%, rgba(0,229,255,0.07) 0%, transparent 50%), radial-gradient(ellipse at 50% 50%, rgba(244,114,182,0.04) 0%, transparent 60%)",
           }}
         />
-
-        {/* Animated orbs */}
         <div
           style={{
             position: "absolute",
@@ -321,8 +467,6 @@ export default function Dashboard() {
             animation: "dp-orb3 18s ease-in-out infinite alternate",
           }}
         />
-
-        {/* Fine grid */}
         <div
           style={{
             position: "fixed",
@@ -332,8 +476,6 @@ export default function Dashboard() {
             backgroundSize: "40px 40px",
           }}
         />
-
-        {/* Noise texture overlay */}
         <div
           style={{
             position: "fixed",
@@ -349,6 +491,7 @@ export default function Dashboard() {
 
       {/* ── NAVBAR ── */}
       <nav
+        className="dp-navbar"
         style={{
           position: "sticky",
           top: 0,
@@ -384,6 +527,7 @@ export default function Dashboard() {
             ⚡
           </div>
           <span
+            className="dp-logo-text"
             style={{
               fontFamily: T.fh,
               fontSize: 20,
@@ -430,8 +574,11 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Nav */}
-        <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+        {/* Desktop Nav */}
+        <div
+          className="dp-desktop-nav"
+          style={{ display: "flex", alignItems: "center", gap: 6 }}
+        >
           {navLinks.map((n) => (
             <button
               key={n.path}
@@ -476,10 +623,53 @@ export default function Dashboard() {
             Sign Out
           </button>
         </div>
+
+        {/* Hamburger — mobile only */}
+        <button
+          className="dp-hamburger"
+          onClick={() => setMenuOpen((v) => !v)}
+          aria-label="Toggle menu"
+        >
+          <span
+            style={{
+              transform: menuOpen
+                ? "rotate(45deg) translate(5px, 5px)"
+                : "none",
+            }}
+          />
+          <span style={{ opacity: menuOpen ? 0 : 1 }} />
+          <span
+            style={{
+              transform: menuOpen
+                ? "rotate(-45deg) translate(5px, -5px)"
+                : "none",
+            }}
+          />
+        </button>
       </nav>
+
+      {/* Mobile Drawer */}
+      <div className={`dp-mobile-nav ${menuOpen ? "open" : ""}`}>
+        {navLinks.map((n) => (
+          <button
+            key={n.path}
+            className="dp-mobile-navbtn"
+            onClick={() => {
+              navigate(n.path);
+              setMenuOpen(false);
+            }}
+          >
+            {n.icon} {n.label}
+          </button>
+        ))}
+        <button className="dp-mobile-logout" onClick={handleLogout}>
+          🚪 Sign Out
+        </button>
+      </div>
 
       {/* ── MAIN ── */}
       <main
+        className="dp-main"
         style={{
           position: "relative",
           zIndex: 1,
@@ -490,11 +680,12 @@ export default function Dashboard() {
       >
         {/* ── HERO HEADER ── */}
         <div
-          className="dp-h1-reveal"
+          className="dp-h1-reveal dp-hero"
           style={{ marginBottom: 56, position: "relative" }}
         >
-          {/* Big background text watermark */}
+          {/* Watermark — hidden on mobile via CSS */}
           <div
+            className="dp-watermark"
             style={{
               position: "absolute",
               top: -20,
@@ -514,6 +705,7 @@ export default function Dashboard() {
           </div>
 
           <div
+            className="dp-hero-row"
             style={{
               display: "flex",
               alignItems: "flex-end",
@@ -557,6 +749,7 @@ export default function Dashboard() {
               </div>
 
               <h1
+                className="dp-hero-h1"
                 style={{
                   fontFamily: T.fh,
                   fontSize: 52,
@@ -595,6 +788,7 @@ export default function Dashboard() {
 
             {/* Clock */}
             <div
+              className="dp-clock"
               style={{
                 textAlign: "right",
                 padding: "20px 28px",
@@ -606,10 +800,12 @@ export default function Dashboard() {
                   "0 20px 60px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.05)",
                 position: "relative",
                 overflow: "hidden",
+                flexShrink: 0,
               }}
             >
               <div className="dp-scan-line" />
               <div
+                className="dp-clock-time"
                 style={{
                   fontFamily: T.fm,
                   fontSize: 44,
@@ -648,6 +844,7 @@ export default function Dashboard() {
 
         {/* ── SECTION LABEL ── */}
         <div
+          className="dp-section-label"
           style={{
             display: "flex",
             alignItems: "center",
@@ -692,7 +889,7 @@ export default function Dashboard() {
 
         {/* ── STAT CARDS ── */}
         <div
-          className="dp-stats-reveal"
+          className="dp-stats-reveal dp-stat-grid"
           style={{
             display: "grid",
             gridTemplateColumns: "repeat(4,1fr)",
@@ -716,7 +913,6 @@ export default function Dashboard() {
                 "--card-hover-shadow": `0 24px 80px rgba(0,0,0,0.6), 0 0 0 1px ${s.color}22, ${`0 0 40px ${s.glow}`}`,
               }}
             >
-              {/* Top gradient bar */}
               <div
                 style={{
                   position: "absolute",
@@ -728,8 +924,6 @@ export default function Dashboard() {
                   animation: "dp-border-glow 3s ease-in-out infinite",
                 }}
               />
-
-              {/* Corner glow */}
               <div
                 style={{
                   position: "absolute",
@@ -744,7 +938,6 @@ export default function Dashboard() {
                 }}
               />
 
-              {/* Badge */}
               {s.badge && (
                 <div
                   style={{
@@ -766,8 +959,8 @@ export default function Dashboard() {
                 </div>
               )}
 
-              {/* Icon */}
               <div
+                className="dp-stat-icon"
                 style={{
                   width: 46,
                   height: 46,
@@ -799,6 +992,7 @@ export default function Dashboard() {
               ) : (
                 <>
                   <div
+                    className="dp-stat-number"
                     style={{
                       fontFamily: T.fh,
                       fontSize: 46,
@@ -862,7 +1056,7 @@ export default function Dashboard() {
 
         {/* ── BOTTOM ROW ── */}
         <div
-          className="dp-bottom-reveal"
+          className="dp-bottom-reveal dp-bottom-grid"
           style={{
             display: "grid",
             gridTemplateColumns: "1.1fr 0.9fr",
@@ -882,7 +1076,6 @@ export default function Dashboard() {
                 "0 24px 60px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.05)",
             }}
           >
-            {/* BG decoration */}
             <div
               style={{
                 position: "absolute",
@@ -949,7 +1142,7 @@ export default function Dashboard() {
             </div>
 
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-              {quickActions.map((a, i) => (
+              {quickActions.map((a) => (
                 <button
                   key={a.path}
                   className="dp-action-btn"
@@ -972,7 +1165,6 @@ export default function Dashboard() {
                     overflow: "hidden",
                   }}
                 >
-                  {/* Left accent */}
                   <div
                     style={{
                       position: "absolute",
@@ -984,7 +1176,6 @@ export default function Dashboard() {
                       borderRadius: "0 2px 2px 0",
                     }}
                   />
-
                   <div
                     style={{
                       width: 46,
@@ -1002,7 +1193,6 @@ export default function Dashboard() {
                   >
                     {a.icon}
                   </div>
-
                   <div style={{ flex: 1 }}>
                     <div
                       style={{
@@ -1118,7 +1308,6 @@ export default function Dashboard() {
                   flex: 1,
                 }}
               >
-                {/* Ring + center label */}
                 <div
                   style={{
                     display: "flex",
@@ -1129,7 +1318,6 @@ export default function Dashboard() {
                   <div
                     style={{ position: "relative", width: 140, height: 140 }}
                   >
-                    {/* Outer glow ring */}
                     <div
                       style={{
                         position: "absolute",
@@ -1204,7 +1392,6 @@ export default function Dashboard() {
                   </div>
                 </div>
 
-                {/* Score bars */}
                 <div
                   style={{
                     display: "flex",
@@ -1282,7 +1469,6 @@ export default function Dashboard() {
                   })}
                 </div>
 
-                {/* Total sessions footer */}
                 <div
                   style={{
                     marginTop: 20,

@@ -83,8 +83,6 @@ function injectStyles() {
       background:linear-gradient(90deg,transparent,rgba(0,229,255,0.6),transparent);
       animation:lp-scan 3s ease-in-out infinite;
     }
-
-    /* Role card hover magic */
     #lp-root .lp-role-card {
       transition: all 0.35s cubic-bezier(0.16,1,0.3,1) !important;
       cursor: pointer;
@@ -98,6 +96,189 @@ function injectStyles() {
     #lp-root .lp-start-btn:hover:not(:disabled) {
       transform: translateY(-2px) !important;
       box-shadow: 0 20px 50px rgba(0,229,255,0.3), 0 0 0 1px rgba(0,229,255,0.3) !important;
+    }
+
+    /* ══════════════════════════════════
+       MOBILE NAV — hamburger
+    ══════════════════════════════════ */
+    #lp-root .lp-nav-links { display: flex; align-items: center; gap: 8px; }
+    #lp-root .lp-hamburger {
+      display: none;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 9px;
+      color: #e2e8f0;
+      font-size: 20px;
+      width: 40px; height: 40px;
+      cursor: pointer;
+      align-items: center; justify-content: center;
+      touch-action: manipulation;
+    }
+    #lp-root .lp-mobile-menu {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 16px 20px;
+      background: rgba(6,8,15,0.97);
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      position: sticky;
+      top: 56px;
+      z-index: 199;
+    }
+    #lp-root .lp-mobile-menu.open { display: flex; }
+    #lp-root .lp-mobile-menu a,
+    #lp-root .lp-mobile-menu button {
+      width: 100%;
+      padding: 12px 16px;
+      text-align: left;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      color: #e2e8f0;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      cursor: pointer;
+      text-decoration: none;
+      display: block;
+      min-height: 48px;
+      touch-action: manipulation;
+    }
+
+    /* ══════════════════════════════════
+       RESPONSIVE BREAKPOINTS
+    ══════════════════════════════════ */
+
+    /* Tablet (≤900px): stack hero, 2-col role grid */
+    @media (max-width: 900px) {
+      #lp-root .lp-hero-section {
+        grid-template-columns: 1fr !important;
+        padding: 60px 28px 60px !important;
+        gap: 40px !important;
+      }
+      #lp-root .lp-mockup {
+        display: none !important;
+      }
+      #lp-root .lp-hero-h1 {
+        font-size: 42px !important;
+      }
+      #lp-root .lp-role-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+      }
+      #lp-root .lp-feat-grid {
+        grid-template-columns: 1fr !important;
+      }
+      #lp-root .lp-steps-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+      }
+      #lp-root .lp-steps-line { display: none !important; }
+      #lp-root .lp-section-pad {
+        padding-left: 28px !important;
+        padding-right: 28px !important;
+      }
+      #lp-root .lp-cta-panel {
+        flex-direction: column !important;
+        align-items: flex-start !important;
+        gap: 20px !important;
+      }
+      #lp-root .lp-cta-panel-btns {
+        width: 100%;
+        flex-direction: column !important;
+      }
+      #lp-root .lp-cta-panel-btns button {
+        width: 100% !important;
+      }
+      #lp-root .lp-footer {
+        flex-direction: column !important;
+        gap: 16px !important;
+        text-align: center !important;
+        padding: 24px 28px !important;
+      }
+    }
+
+    /* Mobile (≤600px): full single col, smaller type */
+    @media (max-width: 600px) {
+      /* Navbar */
+      #lp-root .lp-nav-inner {
+        padding: 0 16px !important;
+        height: 56px !important;
+      }
+      #lp-root .lp-nav-brand-text { font-size: 17px !important; }
+      #lp-root .lp-nav-icon { width: 30px !important; height: 30px !important; }
+      #lp-root .lp-nav-links { display: none !important; }
+      #lp-root .lp-hamburger { display: flex !important; }
+
+      /* Hero */
+      #lp-root .lp-hero-section {
+        padding: 40px 16px 48px !important;
+      }
+      #lp-root .lp-hero-h1 { font-size: 34px !important; }
+      #lp-root .lp-hero-sub { font-size: 14px !important; }
+      #lp-root .lp-hero-cta {
+        flex-direction: column !important;
+        gap: 10px !important;
+      }
+      #lp-root .lp-hero-cta button {
+        width: 100% !important;
+      }
+      #lp-root .lp-hero-stats {
+        flex-direction: column !important;
+        gap: 16px !important;
+      }
+
+      /* Sections */
+      #lp-root .lp-section-pad {
+        padding-left: 16px !important;
+        padding-right: 16px !important;
+        padding-bottom: 64px !important;
+      }
+      #lp-root .lp-section-h2 { font-size: 30px !important; }
+
+      /* Role grid → single col */
+      #lp-root .lp-role-grid {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+      }
+      /* Disable float animations on mobile (GPU drain) */
+      #lp-root .lp-role-card {
+        animation: lp-role-in 0.6s cubic-bezier(0.16,1,0.3,1) both !important;
+      }
+
+      /* Features */
+      #lp-root .lp-feat-grid {
+        grid-template-columns: 1fr !important;
+        gap: 12px !important;
+      }
+
+      /* Steps → single col */
+      #lp-root .lp-steps-grid {
+        grid-template-columns: 1fr !important;
+      }
+
+      /* CTA banner */
+      #lp-root .lp-cta-banner-inner { padding: 40px 20px !important; }
+      #lp-root .lp-cta-banner-h2 { font-size: 30px !important; }
+      #lp-root .lp-cta-banner-btns {
+        flex-direction: column !important;
+        gap: 10px !important;
+      }
+      #lp-root .lp-cta-banner-btns button { width: 100% !important; }
+
+      /* Footer */
+      #lp-root .lp-footer {
+        padding: 20px 16px !important;
+        flex-direction: column !important;
+        gap: 12px !important;
+        text-align: center !important;
+      }
+
+      /* Ticker */
+      #lp-root .lp-ticker-section { margin-bottom: 64px !important; }
+
+      /* Choose topic section */
+      #lp-root .lp-topic-section {
+        padding-bottom: 64px !important;
+      }
+      #lp-root .lp-topic-h2 { font-size: 30px !important; }
     }
   `;
   document.head.appendChild(el);
@@ -271,6 +452,7 @@ export default function Landing() {
   const navigate = useNavigate();
   const [activeRole, setActiveRole] = useState(null);
   const [hoveredRole, setHoveredRole] = useState(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   injectStyles();
 
   return (
@@ -351,82 +533,116 @@ export default function Landing() {
           position: "sticky",
           top: 0,
           zIndex: 200,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "space-between",
-          padding: "0 48px",
-          height: 68,
           background: "rgba(6,8,15,0.8)",
           backdropFilter: "blur(24px)",
           WebkitBackdropFilter: "blur(24px)",
           borderBottom: `1px solid ${T.border}`,
         }}
       >
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <div
-            style={{
-              width: 36,
-              height: 36,
-              borderRadius: 10,
-              background: `linear-gradient(135deg,${T.accent},${T.purple})`,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 17,
-              flexShrink: 0,
-            }}
-          >
-            ⚡
-          </div>
-          <span
-            style={{
-              fontFamily: T.fh,
-              fontSize: 20,
-              fontWeight: 800,
-              background: `linear-gradient(90deg,${T.accent},#a78bfa)`,
-              WebkitBackgroundClip: "text",
-              WebkitTextFillColor: "transparent",
-              letterSpacing: "-0.01em",
-            }}
-          >
-            DevPrep AI
-          </span>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 5,
-              marginLeft: 4,
-            }}
-          >
+        <div
+          className="lp-nav-inner"
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            padding: "0 48px",
+            height: 68,
+          }}
+        >
+          {/* Brand */}
+          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <div
+              className="lp-nav-icon"
               style={{
-                width: 6,
-                height: 6,
-                borderRadius: "50%",
-                background: T.green,
-                animation: "lp-pulse-dot 2s ease-in-out infinite",
-              }}
-            />
-            <span
-              style={{
-                fontSize: 10,
-                color: T.green,
-                fontWeight: 600,
-                letterSpacing: "0.06em",
+                width: 36,
+                height: 36,
+                borderRadius: 10,
+                background: `linear-gradient(135deg,${T.accent},${T.purple})`,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                fontSize: 17,
+                flexShrink: 0,
               }}
             >
-              BETA
-            </span>
-          </div>
-        </div>
-        <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-          {["Features", "How It Works"].map((l) => (
-            <a
-              key={l}
-              href={`#${l.toLowerCase().replace(/ /g, "-")}`}
+              ⚡
+            </div>
+            <span
+              className="lp-nav-brand-text"
               style={{
-                padding: "7px 16px",
+                fontFamily: T.fh,
+                fontSize: 20,
+                fontWeight: 800,
+                background: `linear-gradient(90deg,${T.accent},#a78bfa)`,
+                WebkitBackgroundClip: "text",
+                WebkitTextFillColor: "transparent",
+                letterSpacing: "-0.01em",
+              }}
+            >
+              DevPrep AI
+            </span>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: 5,
+                marginLeft: 4,
+              }}
+            >
+              <div
+                style={{
+                  width: 6,
+                  height: 6,
+                  borderRadius: "50%",
+                  background: T.green,
+                  animation: "lp-pulse-dot 2s ease-in-out infinite",
+                }}
+              />
+              <span
+                style={{
+                  fontSize: 10,
+                  color: T.green,
+                  fontWeight: 600,
+                  letterSpacing: "0.06em",
+                }}
+              >
+                BETA
+              </span>
+            </div>
+          </div>
+
+          {/* Desktop links */}
+          <div
+            className="lp-nav-links"
+            style={{ display: "flex", alignItems: "center", gap: 8 }}
+          >
+            {["Features", "How It Works"].map((l) => (
+              <a
+                key={l}
+                href={`#${l.toLowerCase().replace(/ /g, "-")}`}
+                style={{
+                  padding: "7px 16px",
+                  background: "transparent",
+                  border: `1px solid ${T.border}`,
+                  borderRadius: 9,
+                  color: T.muted,
+                  fontFamily: T.fb,
+                  fontSize: 13,
+                  fontWeight: 500,
+                  cursor: "pointer",
+                  textDecoration: "none",
+                  transition: "all .2s",
+                }}
+                className="lp-nav-btn"
+              >
+                {l}
+              </a>
+            ))}
+            <button
+              className="lp-nav-btn"
+              onClick={() => navigate("/login")}
+              style={{
+                padding: "7px 18px",
                 background: "transparent",
                 border: `1px solid ${T.border}`,
                 borderRadius: 9,
@@ -435,56 +651,75 @@ export default function Landing() {
                 fontSize: 13,
                 fontWeight: 500,
                 cursor: "pointer",
-                textDecoration: "none",
                 transition: "all .2s",
               }}
-              className="lp-nav-btn"
             >
-              {l}
-            </a>
-          ))}
+              Log In
+            </button>
+            <button
+              onClick={() => navigate("/register")}
+              style={{
+                padding: "8px 20px",
+                background: `linear-gradient(135deg,${T.accent},${T.purple})`,
+                border: "none",
+                borderRadius: 9,
+                color: "#fff",
+                fontFamily: T.fh,
+                fontSize: 13,
+                fontWeight: 700,
+                cursor: "pointer",
+                transition: "all .22s",
+                letterSpacing: "0.02em",
+              }}
+              className="lp-cta-primary"
+            >
+              Get Started →
+            </button>
+          </div>
+
+          {/* Mobile hamburger */}
           <button
-            className="lp-nav-btn"
-            onClick={() => navigate("/login")}
-            style={{
-              padding: "7px 18px",
-              background: "transparent",
-              border: `1px solid ${T.border}`,
-              borderRadius: 9,
-              color: T.muted,
-              fontFamily: T.fb,
-              fontSize: 13,
-              fontWeight: 500,
-              cursor: "pointer",
-              transition: "all .2s",
+            className="lp-hamburger"
+            onClick={() => setMenuOpen(!menuOpen)}
+          >
+            {menuOpen ? "✕" : "☰"}
+          </button>
+        </div>
+
+        {/* Mobile menu drawer */}
+        <div className={`lp-mobile-menu${menuOpen ? " open" : ""}`}>
+          <a href="#features" onClick={() => setMenuOpen(false)}>
+            Features
+          </a>
+          <a href="#how-it-works" onClick={() => setMenuOpen(false)}>
+            How It Works
+          </a>
+          <button
+            onClick={() => {
+              navigate("/login");
+              setMenuOpen(false);
             }}
           >
             Log In
           </button>
           <button
-            onClick={() => navigate("/register")}
-            style={{
-              padding: "8px 20px",
-              background: `linear-gradient(135deg,${T.accent},${T.purple})`,
-              border: "none",
-              borderRadius: 9,
-              color: "#fff",
-              fontFamily: T.fh,
-              fontSize: 13,
-              fontWeight: 700,
-              cursor: "pointer",
-              transition: "all .22s",
-              letterSpacing: "0.02em",
+            onClick={() => {
+              navigate("/register");
+              setMenuOpen(false);
             }}
-            className="lp-cta-primary"
+            style={{
+              background: `linear-gradient(135deg,${T.accent},${T.purple}) !important`,
+              color: "#fff !important",
+            }}
           >
-            Get Started →
+            Get Started Free →
           </button>
         </div>
       </nav>
 
       {/* ── HERO ── */}
       <section
+        className="lp-hero-section lp-section-pad"
         style={{
           position: "relative",
           zIndex: 1,
@@ -590,6 +825,8 @@ export default function Landing() {
                 cursor: "pointer",
                 transition: "all .25s",
                 letterSpacing: "0.02em",
+                minHeight: 48,
+                touchAction: "manipulation",
               }}
             >
               Start Practicing Free
@@ -608,6 +845,8 @@ export default function Landing() {
                 fontWeight: 500,
                 cursor: "pointer",
                 transition: "all .25s",
+                minHeight: 48,
+                touchAction: "manipulation",
               }}
             >
               Sign In →
@@ -641,7 +880,7 @@ export default function Landing() {
           </div>
         </div>
 
-        {/* HERO MOCKUP */}
+        {/* HERO MOCKUP — hidden on mobile via CSS */}
         <div className="lp-mockup" style={{ position: "relative" }}>
           <div
             style={{
@@ -890,6 +1129,7 @@ export default function Landing() {
 
       {/* ── TICKER ── */}
       <div
+        className="lp-ticker-section"
         style={{
           position: "relative",
           zIndex: 1,
@@ -932,11 +1172,10 @@ export default function Landing() {
         </div>
       </div>
 
-      {/* ══════════════════════════════════════════════════════════
-          ── CHOOSE YOUR INTERVIEW TOPIC (NEW SECTION) ──
-      ══════════════════════════════════════════════════════════ */}
+      {/* ── CHOOSE YOUR INTERVIEW TOPIC ── */}
       <section
         id="choose-topic"
+        className="lp-topic-section lp-section-pad"
         style={{
           position: "relative",
           zIndex: 1,
@@ -945,7 +1184,6 @@ export default function Landing() {
           padding: "0 48px 120px",
         }}
       >
-        {/* Section header */}
         <div style={{ textAlign: "center", marginBottom: 64 }}>
           <div
             style={{
@@ -981,6 +1219,7 @@ export default function Landing() {
             </span>
           </div>
           <h2
+            className="lp-topic-h2 lp-section-h2"
             style={{
               fontFamily: T.fh,
               fontSize: 46,
@@ -1018,8 +1257,9 @@ export default function Landing() {
           </p>
         </div>
 
-        {/* Floating role cards grid */}
+        {/* Role cards grid */}
         <div
+          className="lp-role-grid"
           style={{
             display: "grid",
             gridTemplateColumns: "repeat(4, 1fr)",
@@ -1028,7 +1268,6 @@ export default function Landing() {
             position: "relative",
           }}
         >
-          {/* Ambient glow behind grid */}
           <div
             style={{
               position: "absolute",
@@ -1039,7 +1278,6 @@ export default function Landing() {
               zIndex: -1,
             }}
           />
-
           {ROLES.map((r, i) => {
             const isActive = activeRole === r.id;
             const isHovered = hoveredRole === r.id;
@@ -1071,7 +1309,6 @@ export default function Landing() {
                   animation: `lp-role-in 0.6s ${0.08 * i}s cubic-bezier(0.16,1,0.3,1) both, ${r.floatAnim} ${6 + i}s ${i * 0.5}s ease-in-out infinite`,
                 }}
               >
-                {/* Active top bar */}
                 {isActive && (
                   <div
                     style={{
@@ -1085,8 +1322,6 @@ export default function Landing() {
                     }}
                   />
                 )}
-
-                {/* Corner glow */}
                 <div
                   style={{
                     position: "absolute",
@@ -1101,8 +1336,6 @@ export default function Landing() {
                     transition: "opacity 0.3s",
                   }}
                 />
-
-                {/* Icon */}
                 <div
                   style={{
                     width: 56,
@@ -1121,8 +1354,6 @@ export default function Landing() {
                 >
                   {r.icon}
                 </div>
-
-                {/* Label & desc */}
                 <div
                   style={{
                     fontFamily: T.fh,
@@ -1147,8 +1378,6 @@ export default function Landing() {
                 >
                   {r.desc}
                 </div>
-
-                {/* Long desc - visible on hover/active */}
                 <div
                   style={{
                     fontSize: 12,
@@ -1164,8 +1393,6 @@ export default function Landing() {
                 >
                   {r.longDesc}
                 </div>
-
-                {/* Tags */}
                 <div
                   style={{
                     display: "flex",
@@ -1192,8 +1419,6 @@ export default function Landing() {
                     </span>
                   ))}
                 </div>
-
-                {/* Stats row */}
                 <div
                   style={{
                     display: "flex",
@@ -1235,8 +1460,6 @@ export default function Landing() {
                     </div>
                   </div>
                 </div>
-
-                {/* Selected indicator */}
                 {isActive && (
                   <div
                     style={{
@@ -1262,8 +1485,9 @@ export default function Landing() {
           })}
         </div>
 
-        {/* CTA panel — appears when a role is selected */}
+        {/* CTA panel */}
         <div
+          className="lp-cta-panel"
           style={{
             background: activeRole
               ? `linear-gradient(135deg, ${ROLES.find((r) => r.id === activeRole)?.glow || "rgba(124,58,237,0.1)"}, rgba(14,21,32,0.98))`
@@ -1369,7 +1593,10 @@ export default function Landing() {
               </>
             )}
           </div>
-          <div style={{ display: "flex", gap: 10, flexShrink: 0 }}>
+          <div
+            className="lp-cta-panel-btns"
+            style={{ display: "flex", gap: 10, flexShrink: 0 }}
+          >
             <button
               className="lp-start-btn"
               onClick={() =>
@@ -1378,6 +1605,8 @@ export default function Landing() {
               disabled={!activeRole}
               style={{
                 padding: "14px 32px",
+                minHeight: 48,
+                touchAction: "manipulation",
                 background: activeRole
                   ? `linear-gradient(135deg, ${ROLES.find((r) => r.id === activeRole)?.color}, ${T.purple})`
                   : "rgba(255,255,255,0.05)",
@@ -1411,6 +1640,8 @@ export default function Landing() {
                 className="lp-cta-secondary"
                 style={{
                   padding: "14px 20px",
+                  minHeight: 48,
+                  touchAction: "manipulation",
                   background: "rgba(255,255,255,0.05)",
                   border: `1px solid ${T.border}`,
                   borderRadius: 12,
@@ -1426,52 +1657,12 @@ export default function Landing() {
             )}
           </div>
         </div>
-
-        {/* Floating decorative mini-cards (background depth) */}
-        <div
-          style={{
-            position: "absolute",
-            top: 60,
-            right: -20,
-            width: 120,
-            height: 80,
-            background: "rgba(14,21,32,0.9)",
-            border: `1px solid ${T.border}`,
-            borderRadius: 16,
-            padding: "12px 14px",
-            boxShadow: "0 12px 32px rgba(0,0,0,0.4)",
-            animation: "lp-float-c 8s ease-in-out infinite",
-            pointerEvents: "none",
-            zIndex: -1,
-            opacity: 0.6,
-          }}
-        >
-          <div
-            style={{
-              fontSize: 9,
-              color: T.muted,
-              letterSpacing: "0.08em",
-              marginBottom: 6,
-            }}
-          >
-            SESSIONS TODAY
-          </div>
-          <div
-            style={{
-              fontFamily: T.fh,
-              fontSize: 20,
-              fontWeight: 800,
-              color: T.accent,
-            }}
-          >
-            1.2k
-          </div>
-        </div>
       </section>
 
       {/* ── FEATURES ── */}
       <section
         id="features"
+        className="lp-section-pad"
         style={{
           position: "relative",
           zIndex: 1,
@@ -1495,6 +1686,7 @@ export default function Landing() {
             What You Get
           </div>
           <h2
+            className="lp-section-h2"
             style={{
               fontFamily: T.fh,
               fontSize: 42,
@@ -1530,6 +1722,7 @@ export default function Landing() {
           </p>
         </div>
         <div
+          className="lp-feat-grid"
           style={{
             display: "grid",
             gridTemplateColumns: "repeat(2,1fr)",
@@ -1640,6 +1833,7 @@ export default function Landing() {
       {/* ── HOW IT WORKS ── */}
       <section
         id="how-it-works"
+        className="lp-section-pad"
         style={{ position: "relative", zIndex: 1, padding: "0 48px 100px" }}
       >
         <div style={{ maxWidth: 1180, margin: "0 auto" }}>
@@ -1658,6 +1852,7 @@ export default function Landing() {
               Simple Process
             </div>
             <h2
+              className="lp-section-h2"
               style={{
                 fontFamily: T.fh,
                 fontSize: 42,
@@ -1680,6 +1875,7 @@ export default function Landing() {
           </div>
           <div style={{ position: "relative" }}>
             <div
+              className="lp-steps-line"
               style={{
                 position: "absolute",
                 top: 40,
@@ -1692,6 +1888,7 @@ export default function Landing() {
               }}
             />
             <div
+              className="lp-steps-grid"
               style={{
                 display: "grid",
                 gridTemplateColumns: "repeat(4,1fr)",
@@ -1763,6 +1960,7 @@ export default function Landing() {
 
       {/* ── CTA BANNER ── */}
       <section
+        className="lp-section-pad"
         style={{ position: "relative", zIndex: 1, padding: "0 48px 100px" }}
       >
         <div style={{ maxWidth: 1180, margin: "0 auto" }}>
@@ -1774,6 +1972,7 @@ export default function Landing() {
             }}
           >
             <div
+              className="lp-cta-banner-inner"
               style={{
                 background: "#0b1220",
                 borderRadius: 23,
@@ -1812,6 +2011,7 @@ export default function Landing() {
                 Start Today — It's Free
               </div>
               <h2
+                className="lp-cta-banner-h2"
                 style={{
                   fontFamily: T.fh,
                   fontSize: 44,
@@ -1848,6 +2048,7 @@ export default function Landing() {
                 interview knowing you're ready.
               </p>
               <div
+                className="lp-cta-banner-btns"
                 style={{
                   display: "flex",
                   gap: 12,
@@ -1860,6 +2061,8 @@ export default function Landing() {
                   className="lp-cta-primary"
                   style={{
                     padding: "16px 40px",
+                    minHeight: 52,
+                    touchAction: "manipulation",
                     background: `linear-gradient(135deg,${T.accent},${T.purple})`,
                     border: "none",
                     borderRadius: 12,
@@ -1879,6 +2082,8 @@ export default function Landing() {
                   className="lp-cta-secondary"
                   style={{
                     padding: "16px 32px",
+                    minHeight: 52,
+                    touchAction: "manipulation",
                     background: "rgba(255,255,255,0.05)",
                     border: `1px solid ${T.border}`,
                     borderRadius: 12,
@@ -1899,6 +2104,7 @@ export default function Landing() {
 
       {/* ── FOOTER ── */}
       <footer
+        className="lp-footer"
         style={{
           position: "relative",
           zIndex: 1,
@@ -1953,6 +2159,8 @@ export default function Landing() {
                 cursor: "pointer",
                 fontFamily: T.fb,
                 transition: "color .2s",
+                minHeight: 40,
+                touchAction: "manipulation",
               }}
               onMouseEnter={(e) => (e.target.style.color = T.text)}
               onMouseLeave={(e) => (e.target.style.color = T.muted)}

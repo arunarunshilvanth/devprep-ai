@@ -9,6 +9,7 @@ function History() {
   const [loading, setLoading] = useState(true);
   const [expanded, setExpanded] = useState(null);
   const [filter, setFilter] = useState("all");
+  const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const fetchHistory = async () => {
@@ -121,7 +122,7 @@ function History() {
           background-size: 44px 44px;
         }
 
-        /* NAVBAR */
+        /* ── NAVBAR ── */
         .hy-nav {
           position: sticky; top: 0; z-index: 100;
           display: flex; align-items: center; justify-content: space-between;
@@ -156,6 +157,8 @@ function History() {
           font-size: 13px; font-weight: 500;
           cursor: pointer;
           transition: all 0.2s;
+          min-height: 40px;
+          touch-action: manipulation;
         }
         .hy-back-btn:hover {
           background: rgba(255,255,255,0.08);
@@ -163,14 +166,14 @@ function History() {
           transform: translateX(-2px);
         }
 
-        /* MAIN */
+        /* ── MAIN ── */
         .hy-main {
           position: relative; z-index: 1;
           max-width: 900px; margin: 0 auto;
           padding: 44px 28px 80px;
         }
 
-        /* HEADER */
+        /* ── HEADER ── */
         .hy-header {
           margin-bottom: 36px;
           animation: hyFadeUp 0.7s cubic-bezier(0.16,1,0.3,1) both;
@@ -192,14 +195,15 @@ function History() {
         }
         .hy-subtitle { font-size: 14px; color: var(--muted); margin-top: 8px; }
 
-        /* FILTER BAR */
+        /* ── FILTER BAR ── */
         .hy-filter-bar {
           display: flex; align-items: center; gap: 8px;
           margin-bottom: 28px;
+          flex-wrap: wrap;
           animation: hyFadeUp 0.7s 0.08s cubic-bezier(0.16,1,0.3,1) both;
         }
         .hy-filter-btn {
-          padding: 7px 16px;
+          padding: 7px 14px;
           border-radius: 99px;
           border: 1px solid var(--border);
           background: transparent;
@@ -208,6 +212,9 @@ function History() {
           font-size: 12px; font-weight: 500;
           cursor: pointer; letter-spacing: 0.03em;
           transition: all 0.2s;
+          min-height: 36px;
+          touch-action: manipulation;
+          white-space: nowrap;
         }
         .hy-filter-btn:hover { background: rgba(255,255,255,0.06); color: var(--text); }
         .hy-filter-btn.active {
@@ -221,9 +228,10 @@ function History() {
           background: var(--card);
           border: 1px solid var(--border);
           padding: 5px 12px; border-radius: 99px;
+          white-space: nowrap;
         }
 
-        /* SKELETON */
+        /* ── SKELETON ── */
         .hy-skeleton-card {
           background: var(--card);
           border: 1px solid var(--border);
@@ -242,7 +250,7 @@ function History() {
         }
         @keyframes hySkel { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
 
-        /* EMPTY STATE */
+        /* ── EMPTY STATE ── */
         .hy-empty {
           text-align: center; padding: 80px 20px;
           animation: hyFadeUp 0.7s cubic-bezier(0.16,1,0.3,1) both;
@@ -272,10 +280,12 @@ function History() {
           cursor: pointer;
           box-shadow: 0 8px 28px rgba(124,91,255,0.35);
           transition: transform 0.2s, box-shadow 0.2s;
+          min-height: 48px;
+          touch-action: manipulation;
         }
         .hy-cta-btn:hover { transform: translateY(-2px); box-shadow: 0 14px 36px rgba(124,91,255,0.45); }
 
-        /* INTERVIEW CARD */
+        /* ── INTERVIEW CARD ── */
         .hy-card {
           background: var(--card);
           border: 1px solid var(--border);
@@ -287,7 +297,7 @@ function History() {
         }
         .hy-card:hover { border-color: rgba(255,255,255,0.12); box-shadow: 0 12px 40px rgba(0,0,0,0.35); }
 
-        /* Card header (always visible) */
+        /* Card header row */
         .hy-card-header {
           display: flex; align-items: center; gap: 16px;
           padding: 20px 24px;
@@ -311,19 +321,21 @@ function History() {
           white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
           margin-bottom: 5px; color: var(--text);
         }
-        .hy-card-tags { display: flex; align-items: center; gap: 8px; }
+        .hy-card-tags { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
         .hy-tag {
           font-size: 11px; color: var(--muted);
           background: rgba(255,255,255,0.05);
           border: 1px solid var(--border);
           padding: 2px 8px; border-radius: 99px;
           letter-spacing: 0.02em;
+          white-space: nowrap;
         }
 
         .hy-card-right { display: flex; align-items: center; gap: 12px; flex-shrink: 0; }
         .hy-score-label {
           font-size: 11px; font-weight: 600; letter-spacing: 0.06em;
           padding: 3px 10px; border-radius: 99px; border: 1px solid;
+          white-space: nowrap;
         }
         .hy-chevron {
           color: var(--muted); font-size: 18px;
@@ -375,18 +387,97 @@ function History() {
           line-height: 1; margin-bottom: 6px;
         }
 
-        /* ANIMATIONS */
+        /* ── ANIMATIONS ── */
         @keyframes hyFadeUp {
           from { opacity: 0; transform: translateY(20px); }
           to   { opacity: 1; transform: translateY(0); }
         }
 
-        @media (max-width: 640px) {
-          .hy-nav { padding: 0 16px; }
-          .hy-main { padding: 28px 14px 60px; }
-          .hy-title { font-size: 26px; }
-          .hy-card-body { grid-template-columns: 1fr; }
-          .hy-card-header { padding: 16px; }
+        /* ══════════════════════════════
+           MOBILE RESPONSIVE STYLES
+        ══════════════════════════════ */
+
+        /* Tablet (≤768px) */
+        @media (max-width: 768px) {
+          .hy-nav { padding: 0 20px; }
+
+          .hy-main { padding: 28px 16px 60px; }
+
+          .hy-title { font-size: 28px; }
+
+          /* Filter bar: scrollable row on tablet */
+          .hy-filter-bar {
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 4px;
+            scrollbar-width: none;
+          }
+          .hy-filter-bar::-webkit-scrollbar { display: none; }
+
+          /* Count badge stays visible but pushed to new row */
+          .hy-count-badge {
+            margin-left: 0;
+            flex-shrink: 0;
+          }
+
+          /* Card body: single column on tablet */
+          .hy-card-body {
+            grid-template-columns: 1fr;
+            padding: 16px;
+            gap: 12px;
+          }
+          .hy-info-block.full { grid-column: 1; }
+        }
+
+        /* Mobile (≤480px) */
+        @media (max-width: 480px) {
+          .hy-nav { padding: 0 14px; height: 56px; }
+          .hy-nav-brand { font-size: 17px; }
+          .hy-nav-icon { width: 28px; height: 28px; font-size: 13px; }
+          .hy-back-btn {
+            padding: 6px 12px;
+            font-size: 12px;
+          }
+
+          .hy-main { padding: 20px 12px 60px; }
+
+          .hy-title { font-size: 24px; }
+          .hy-subtitle { font-size: 13px; }
+
+          /* Card header: tighter on mobile */
+          .hy-card-header {
+            padding: 14px 14px;
+            gap: 12px;
+          }
+
+          /* Score pill slightly smaller */
+          .hy-score-pill {
+            width: 44px; height: 44px;
+            border-radius: 12px;
+            font-size: 16px;
+          }
+
+          .hy-card-question { font-size: 13px; }
+
+          /* Hide score label badge on very small screens to avoid overflow */
+          .hy-score-label { display: none; }
+
+          /* Card body single col, less padding */
+          .hy-card-body {
+            padding: 12px;
+            gap: 10px;
+          }
+
+          .hy-info-text { font-size: 12px; }
+
+          .hy-score-num { font-size: 24px; }
+
+          /* Empty state */
+          .hy-empty { padding: 60px 16px; }
+          .hy-empty-icon { font-size: 44px; }
+          .hy-empty-title { font-size: 18px; }
+          .hy-cta-btn { width: 100%; justify-content: center; }
         }
       `}</style>
 
@@ -549,7 +640,7 @@ function History() {
                       <div className="hy-card-tags">
                         <span className="hy-tag">📅 {date}</span>
                         {f.raw ? (
-                          <span className="hy-tag">Legacy feedback</span>
+                          <span className="hy-tag">Legacy</span>
                         ) : (
                           <span className="hy-tag">AI Feedback</span>
                         )}
@@ -590,7 +681,6 @@ function History() {
                       </div>
 
                       {f.raw ? (
-                        /* Legacy plain feedback */
                         <div className="hy-info-block full">
                           <div className="hy-info-label">📝 Feedback</div>
                           <div className="hy-info-text">{f.raw}</div>

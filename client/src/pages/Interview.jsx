@@ -72,15 +72,13 @@ function Interview() {
   const [submitting, setSubmitting] = useState(false);
   const [role, setRole] = useState("Frontend");
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
-  const [hoveredNav, setHoveredNav] = useState(null);
+  const [menuOpen, setMenuOpen] = useState(false);
   const containerRef = useRef(null);
 
   const selectedRole = ROLES.find((r) => r.id === role);
 
   useEffect(() => {
-    const handleMouseMove = (e) => {
-      setMousePos({ x: e.clientX, y: e.clientY });
-    };
+    const handleMouseMove = (e) => setMousePos({ x: e.clientX, y: e.clientY });
     window.addEventListener("mousemove", handleMouseMove);
     return () => window.removeEventListener("mousemove", handleMouseMove);
   }, []);
@@ -108,10 +106,9 @@ function Interview() {
         const { done, value } = await reader.read();
         if (done) break;
         const lines = decoder.decode(value).split("\n");
-        for (const line of lines) {
+        for (const line of lines)
           if (line.startsWith("data: ") && line !== "data: [DONE]")
             setQuestion((prev) => prev + line.replace("data: ", ""));
-        }
       }
     } catch (err) {
       console.error(err);
@@ -158,7 +155,6 @@ function Interview() {
 
   const scoreColor = (s) =>
     s >= 8 ? "#34d399" : s >= 5 ? "#fbbf24" : "#f87171";
-
   const scoreLabel = (s) =>
     s >= 8 ? "Excellent" : s >= 5 ? "Good" : "Needs Work";
 
@@ -174,77 +170,102 @@ function Interview() {
         position: "relative",
       }}
     >
-      {/* Google Fonts */}
       <style>{`
         @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap');
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
 
-        @keyframes floatUp {
-          0% { transform: translateY(0) scale(1); opacity: 0.6; }
-          100% { transform: translateY(-100vh) scale(0.2); opacity: 0; }
-        }
-        @keyframes spin {
-          to { transform: rotate(360deg); }
-        }
-        @keyframes fadeSlideUp {
-          from { opacity: 0; transform: translateY(24px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes fadeSlideIn {
-          from { opacity: 0; transform: translateX(-16px); }
-          to { opacity: 1; transform: translateX(0); }
-        }
-        @keyframes pulse {
-          0%, 100% { opacity: 1; }
-          50% { opacity: 0.5; }
-        }
-        @keyframes shimmer {
-          0% { background-position: -200% center; }
-          100% { background-position: 200% center; }
-        }
-        @keyframes glow {
-          0%, 100% { box-shadow: 0 0 20px rgba(139,92,246,0.3); }
-          50% { box-shadow: 0 0 50px rgba(139,92,246,0.7), 0 0 100px rgba(139,92,246,0.3); }
-        }
-        @keyframes borderRotate {
-          to { transform: rotate(360deg); }
-        }
-        @keyframes scoreReveal {
-          from { transform: scale(0.5) rotate(-10deg); opacity: 0; }
-          to { transform: scale(1) rotate(0deg); opacity: 1; }
-        }
-        @keyframes float {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-8px); }
-        }
-        @keyframes orbPulse {
-          0%, 100% { transform: scale(1); opacity: 0.6; }
-          50% { transform: scale(1.15); opacity: 0.9; }
-        }
+        @keyframes floatUp { 0% { transform: translateY(0) scale(1); opacity: 0.6; } 100% { transform: translateY(-100vh) scale(0.2); opacity: 0; } }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeSlideIn { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+        @keyframes shimmer { 0% { background-position: -200% center; } 100% { background-position: 200% center; } }
+        @keyframes scoreReveal { from { transform: scale(0.5) rotate(-10deg); opacity: 0; } to { transform: scale(1) rotate(0deg); opacity: 1; } }
+        @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-8px); } }
+        @keyframes orbPulse { 0%, 100% { transform: scale(1); opacity: 0.6; } 50% { transform: scale(1.15); opacity: 0.9; } }
 
-        textarea:focus {
-          border-color: rgba(139,92,246,0.6) !important;
-          box-shadow: 0 0 0 3px rgba(139,92,246,0.15) !important;
-          outline: none !important;
-        }
-
-        textarea::placeholder {
-          color: rgba(148,163,184,0.35);
-          font-style: italic;
-        }
-
+        textarea:focus { border-color: rgba(139,92,246,0.6) !important; box-shadow: 0 0 0 3px rgba(139,92,246,0.15) !important; outline: none !important; }
+        textarea::placeholder { color: rgba(148,163,184,0.35); font-style: italic; }
         ::-webkit-scrollbar { width: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background: rgba(139,92,246,0.4); border-radius: 3px; }
 
-        .nav-btn:hover { 
-          background: rgba(139,92,246,0.2) !important; 
-          border-color: rgba(139,92,246,0.5) !important;
-          transform: translateY(-1px);
+        .iv-nav-btn:hover { background: rgba(139,92,246,0.2) !important; border-color: rgba(139,92,246,0.5) !important; transform: translateY(-1px); }
+        .role-card:hover { transform: translateY(-6px) scale(1.02) !important; }
+
+        /* ── Hamburger ── */
+        .iv-hamburger {
+          display: none;
+          flex-direction: column;
+          gap: 5px;
+          background: transparent;
+          border: 1px solid rgba(255,255,255,0.1);
+          border-radius: 10px;
+          padding: 10px;
+          cursor: pointer;
         }
-        .role-card:hover {
-          transform: translateY(-6px) scale(1.02) !important;
+        .iv-hamburger span {
+          display: block; width: 20px; height: 2px;
+          background: #e2e8f0; border-radius: 2px; transition: all 0.3s;
+        }
+
+        /* Mobile drawer */
+        .iv-mobile-nav {
+          display: none;
+          position: fixed;
+          top: 64px; left: 0; right: 0;
+          background: rgba(5,5,15,0.98);
+          backdrop-filter: blur(24px);
+          border-bottom: 1px solid rgba(139,92,246,0.15);
+          padding: 12px;
+          flex-direction: column;
+          gap: 8px;
+          z-index: 99;
+        }
+        .iv-mobile-nav.open { display: flex; }
+        .iv-mobile-nav-btn {
+          padding: 12px 16px;
+          background: rgba(255,255,255,0.04);
+          border: 1px solid rgba(255,255,255,0.08);
+          border-radius: 12px;
+          color: #94a3b8;
+          font-size: 14px; font-weight: 500;
+          cursor: pointer; text-align: left;
+          font-family: 'DM Sans', sans-serif;
+          transition: background 0.2s;
+        }
+        .iv-mobile-nav-btn:hover { background: rgba(139,92,246,0.15); color: #e2e8f0; }
+
+        /* ── RESPONSIVE ── */
+
+        /* Tablet: 2×2 role grid */
+        @media (max-width: 700px) {
+          .iv-role-grid { grid-template-columns: repeat(2, 1fr) !important; }
+          .iv-desktop-nav { display: none !important; }
+          .iv-hamburger { display: flex !important; }
+        }
+
+        /* Mobile */
+        @media (max-width: 480px) {
+          .iv-main { padding: 1.5rem 1rem !important; }
+          .iv-nav { padding: 0 1rem !important; }
+
+          /* Header: stack icon+title */
+          .iv-header-row { flex-direction: column !important; align-items: flex-start !important; gap: 0.5rem !important; }
+          .iv-header-subtitle { padding-left: 0 !important; margin-top: 0.4rem !important; }
+
+          /* Role card: smaller padding */
+          .iv-role-selector { padding: 1.2rem !important; }
+          .iv-role-grid { gap: 0.5rem !important; }
+          .role-card { padding: 0.9rem 0.3rem !important; }
+
+          /* Feedback header: stack score below title */
+          .iv-feedback-header { flex-direction: column !important; align-items: flex-start !important; gap: 1rem !important; }
+          .iv-score-badge { align-self: center !important; }
+
+          /* Textarea font */
+          textarea { font-size: 16px !important; }
         }
       `}</style>
 
@@ -309,7 +330,7 @@ function Interview() {
         />
       ))}
 
-      {/* Grid pattern overlay */}
+      {/* Grid overlay */}
       <div
         style={{
           position: "fixed",
@@ -321,8 +342,9 @@ function Interview() {
         }}
       />
 
-      {/* NAVBAR */}
+      {/* ── NAVBAR ── */}
       <nav
+        className="iv-nav"
         style={{
           background: "rgba(5,5,15,0.7)",
           backdropFilter: "blur(24px)",
@@ -370,12 +392,15 @@ function Interview() {
           </span>
         </div>
 
-        {/* Nav links */}
-        <div style={{ display: "flex", gap: "0.4rem", alignItems: "center" }}>
+        {/* Desktop nav links */}
+        <div
+          className="iv-desktop-nav"
+          style={{ display: "flex", gap: "0.4rem", alignItems: "center" }}
+        >
           {["Dashboard", "History", "Problems"].map((p) => (
             <button
               key={p}
-              className="nav-btn"
+              className="iv-nav-btn"
               onClick={() => navigate("/" + p.toLowerCase())}
               style={{
                 background: "transparent",
@@ -395,10 +420,50 @@ function Interview() {
             </button>
           ))}
         </div>
+
+        {/* Hamburger */}
+        <button
+          className="iv-hamburger"
+          onClick={() => setMenuOpen((v) => !v)}
+          aria-label="Toggle menu"
+        >
+          <span
+            style={{
+              transform: menuOpen
+                ? "rotate(45deg) translate(5px, 5px)"
+                : "none",
+            }}
+          />
+          <span style={{ opacity: menuOpen ? 0 : 1 }} />
+          <span
+            style={{
+              transform: menuOpen
+                ? "rotate(-45deg) translate(5px, -5px)"
+                : "none",
+            }}
+          />
+        </button>
       </nav>
 
-      {/* MAIN CONTENT */}
+      {/* Mobile drawer */}
+      <div className={`iv-mobile-nav ${menuOpen ? "open" : ""}`}>
+        {["Dashboard", "History", "Problems"].map((p) => (
+          <button
+            key={p}
+            className="iv-mobile-nav-btn"
+            onClick={() => {
+              navigate("/" + p.toLowerCase());
+              setMenuOpen(false);
+            }}
+          >
+            {p}
+          </button>
+        ))}
+      </div>
+
+      {/* ── MAIN CONTENT ── */}
       <div
+        className="iv-main"
         style={{
           maxWidth: "860px",
           margin: "0 auto",
@@ -415,6 +480,7 @@ function Interview() {
           }}
         >
           <div
+            className="iv-header-row"
             style={{
               display: "flex",
               alignItems: "center",
@@ -436,6 +502,7 @@ function Interview() {
                 fontSize: "1.3rem",
                 boxShadow: "0 8px 24px rgba(124,58,237,0.2)",
                 animation: "float 4s ease-in-out infinite",
+                flexShrink: 0,
               }}
             >
               🎯
@@ -472,6 +539,7 @@ function Interview() {
             </div>
           </div>
           <p
+            className="iv-header-subtitle"
             style={{
               color: "#475569",
               fontSize: "0.9rem",
@@ -487,6 +555,7 @@ function Interview() {
 
         {/* ROLE SELECTOR CARD */}
         <div
+          className="iv-role-selector"
           style={{
             background:
               "linear-gradient(145deg, rgba(15,12,35,0.95), rgba(10,10,28,0.95))",
@@ -501,7 +570,6 @@ function Interview() {
             overflow: "hidden",
           }}
         >
-          {/* Card inner glow top */}
           <div
             style={{
               position: "absolute",
@@ -546,7 +614,9 @@ function Interview() {
             </span>
           </div>
 
+          {/* Role grid — 4 cols desktop, 2 cols mobile via CSS */}
           <div
+            className="iv-role-grid"
             style={{
               display: "grid",
               gridTemplateColumns: "repeat(4, 1fr)",
@@ -643,6 +713,7 @@ function Interview() {
             style={{
               width: "100%",
               padding: "1rem",
+              minHeight: 48,
               background: loading
                 ? "rgba(124,58,237,0.25)"
                 : "linear-gradient(135deg, #7c3aed 0%, #5b21b6 50%, #0891b2 100%)",
@@ -660,6 +731,7 @@ function Interview() {
                 : "0 8px 32px rgba(124,58,237,0.4), inset 0 1px 0 rgba(255,255,255,0.1)",
               position: "relative",
               overflow: "hidden",
+              touchAction: "manipulation",
             }}
           >
             {!loading && (
@@ -720,7 +792,6 @@ function Interview() {
               overflow: "hidden",
             }}
           >
-            {/* Decorative top bar */}
             <div
               style={{
                 position: "absolute",
@@ -731,7 +802,6 @@ function Interview() {
                 background: `linear-gradient(90deg, transparent, ${selectedRole?.color || "#8b5cf6"}, transparent)`,
               }}
             />
-            {/* BG pattern */}
             <div
               style={{
                 position: "absolute",
@@ -870,7 +940,7 @@ function Interview() {
                 borderRadius: "14px",
                 padding: "1rem 1.1rem",
                 color: "#e2e8f0",
-                fontSize: "0.92rem",
+                fontSize: "16px",
                 resize: "vertical",
                 outline: "none",
                 marginBottom: "1.2rem",
@@ -887,6 +957,7 @@ function Interview() {
               style={{
                 width: "100%",
                 padding: "1rem",
+                minHeight: 48,
                 background: submitting
                   ? "rgba(16,185,129,0.2)"
                   : !answer.trim()
@@ -910,6 +981,7 @@ function Interview() {
                     : "none",
                 position: "relative",
                 overflow: "hidden",
+                touchAction: "manipulation",
               }}
             >
               {answer.trim() && !submitting && (
@@ -971,7 +1043,6 @@ function Interview() {
               overflow: "hidden",
             }}
           >
-            {/* Top accent */}
             <div
               style={{
                 position: "absolute",
@@ -982,7 +1053,6 @@ function Interview() {
                 background: `linear-gradient(90deg, transparent, ${scoreColor(feedback.score)}, #8b5cf6, transparent)`,
               }}
             />
-            {/* Corner glow */}
             <div
               style={{
                 position: "absolute",
@@ -996,8 +1066,9 @@ function Interview() {
               }}
             />
 
-            {/* Header */}
+            {/* Header — stacks on mobile via CSS */}
             <div
+              className="iv-feedback-header"
               style={{
                 display: "flex",
                 alignItems: "center",
@@ -1033,10 +1104,12 @@ function Interview() {
 
               {/* Score badge */}
               <div
+                className="iv-score-badge"
                 style={{
                   position: "relative",
                   animation:
                     "scoreReveal 0.5s cubic-bezier(0.34,1.56,0.64,1) both",
+                  flexShrink: 0,
                 }}
               >
                 <div
@@ -1198,6 +1271,7 @@ function Interview() {
                 marginTop: "1.5rem",
                 width: "100%",
                 padding: "0.85rem",
+                minHeight: 44,
                 background: "rgba(255,255,255,0.03)",
                 border: "1px solid rgba(255,255,255,0.08)",
                 borderRadius: "14px",
@@ -1208,6 +1282,7 @@ function Interview() {
                 transition: "all 0.2s",
                 fontFamily: "'Syne', sans-serif",
                 letterSpacing: "0.04em",
+                touchAction: "manipulation",
               }}
               onMouseOver={(e) => {
                 e.target.style.background = "rgba(139,92,246,0.1)";
@@ -1225,7 +1300,6 @@ function Interview() {
           </div>
         )}
 
-        {/* Footer spacing */}
         <div style={{ height: "3rem" }} />
       </div>
     </div>
