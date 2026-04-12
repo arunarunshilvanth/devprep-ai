@@ -248,6 +248,35 @@ const Icon = {
   ),
 };
 
+/* ── FIX: Field component moved OUTSIDE Register so it's not recreated on every render ── */
+const Field = ({ cls, icon, children, hint }) => (
+  <div className={cls} style={{ position: "relative" }}>
+    <div
+      style={{
+        position: "absolute",
+        left: 16,
+        top: "50%",
+        transform: "translateY(-50%)",
+        color: "rgba(226,232,240,0.35)",
+        pointerEvents: "none",
+        display: "flex",
+        alignItems: "center",
+        zIndex: 1,
+      }}
+    >
+      {icon}
+    </div>
+    {children}
+    {hint && (
+      <p
+        style={{ fontSize: 11, color: "#f87171", marginTop: 5, paddingLeft: 4 }}
+      >
+        {hint}
+      </p>
+    )}
+  </div>
+);
+
 export default function Register() {
   const [formData, setFormData] = useState({
     username: "",
@@ -298,40 +327,6 @@ export default function Register() {
       setLoading(false);
     }
   };
-
-  /* ── shared field wrapper ── */
-  const Field = ({ cls, icon, children, hint }) => (
-    <div className={cls} style={{ position: "relative" }}>
-      <div
-        style={{
-          position: "absolute",
-          left: 16,
-          top: "50%",
-          transform: "translateY(-50%)",
-          color: "rgba(226,232,240,0.35)",
-          pointerEvents: "none",
-          display: "flex",
-          alignItems: "center",
-          zIndex: 1,
-        }}
-      >
-        {icon}
-      </div>
-      {children}
-      {hint && (
-        <p
-          style={{
-            fontSize: 11,
-            color: "#f87171",
-            marginTop: 5,
-            paddingLeft: 4,
-          }}
-        >
-          {hint}
-        </p>
-      )}
-    </div>
-  );
 
   return (
     <div
@@ -747,13 +742,7 @@ export default function Register() {
               </div>
 
               {/* perks row */}
-              <div
-                style={{
-                  display: "flex",
-                  gap: 14,
-                  margin: "2px 0",
-                }}
-              >
+              <div style={{ display: "flex", gap: 14, margin: "2px 0" }}>
                 {["Free forever", "AI-powered", "No spam"].map((t) => (
                   <div
                     key={t}
