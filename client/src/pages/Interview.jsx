@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useAuth } from "../context/AuthContext";
 import { useNavigate } from "react-router-dom";
+import { readSse } from "../readSse";
 
 const ROLES = [
   {
@@ -68,6 +69,7 @@ function Interview() {
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
   const [feedback, setFeedback] = useState(null);
   const [submitting, setSubmitting] = useState(false);
   const [role, setRole] = useState("Frontend");
@@ -85,6 +87,7 @@ function Interview() {
 
   const startInterview = async () => {
     setLoading(true);
+    setError("");
     setQuestion("");
     setAnswer("");
     setFeedback(null);
@@ -93,6 +96,7 @@ function Interview() {
         `${import.meta.env.VITE_API_URL}/api/interview/start`,
         {
           method: "POST",
+          signal: AbortSignal.timeout(90000),
           headers: {
             Authorization: "Bearer " + token,
             "Content-Type": "application/json",
@@ -100,18 +104,10 @@ function Interview() {
           body: JSON.stringify({ role }),
         },
       );
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        const lines = decoder.decode(value).split("\n");
-        for (const line of lines)
-          if (line.startsWith("data: ") && line !== "data: [DONE]")
-            setQuestion((prev) => prev + line.replace("data: ", ""));
-      }
+      await readSse(response, text => setQuestion(prev => prev + text));
     } catch (err) {
-      console.error(err);
+      setQuestion("");
+      setError(err.message || "Unable to generate a question. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -120,12 +116,14 @@ function Interview() {
   const handleSubmit = async () => {
     if (!answer.trim()) return;
     setSubmitting(true);
+    setError("");
     setFeedback(null);
     try {
       const response = await fetch(
         `${import.meta.env.VITE_API_URL}/api/interview/submit`,
         {
           method: "POST",
+          signal: AbortSignal.timeout(90000),
           headers: {
             Authorization: "Bearer " + token,
             "Content-Type": "application/json",
@@ -133,21 +131,11 @@ function Interview() {
           body: JSON.stringify({ question, answer, role }),
         },
       );
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      let full = "";
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        const lines = decoder.decode(value).split("\n");
-        for (const line of lines)
-          if (line.startsWith("data: ") && line !== "data: [DONE]")
-            full += line.replace("data: ", "");
-      }
+      const full = await readSse(response);
       const parsed = JSON.parse(full.replace(/```json|```/g, "").trim());
       setFeedback(parsed);
     } catch (err) {
-      console.error(err);
+      setError(err.message || "Unable to evaluate your answer. Please try again.");
     } finally {
       setSubmitting(false);
     }
@@ -776,6 +764,7 @@ function Interview() {
           </button>
         </div>
 
+        {error && <p role="alert" style={{ color: "#f87171", margin: "1rem 0" }}>{error}</p>}
         {/* QUESTION CARD */}
         {question && (
           <div

@@ -4,7 +4,33 @@ import Interview from "../models/Interview.js";
 
 const groq = new Groq({
   apiKey: process.env.GROQ_API_KEY,
+  timeout: 30000,
+  maxRetries: 0,
 });
+
+const AI_MODEL = process.env.GROQ_MODEL || "openai/gpt-oss-20b";
+
+function beginStream(res) {
+  res.setHeader("Content-Type", "text/event-stream");
+  res.setHeader("Cache-Control", "no-cache");
+  res.setHeader("Connection", "keep-alive");
+  res.flushHeaders?.();
+}
+
+function writeText(res, text) {
+  // Preserve newlines as multiple data lines within a single SSE event.
+  res.write(text.split(/\r\n|\r|\n/).map(line => `data: ${line}\n`).join("") + "\n");
+}
+
+function failStream(res, error, operation) {
+  console.error(operation, error.status ?? "", error.message);
+  if (res.headersSent) {
+    // An incomplete stream must not look like a successful response.
+    res.destroy();
+  } else {
+    res.status(502).json({ message: "AI service is temporarily unavailable. Please try again." });
+  }
+}
 
 /* =========================================================
    🔹 START INTERVIEW (OPTIMIZED PROMPT 🔥)
@@ -13,13 +39,10 @@ export const startInterview = async (req, res) => {
   try {
     const { role = "Frontend" } = req.body || {};
 
-    res.setHeader("Content-Type", "text/event-stream");
-    res.setHeader("Cache-Control", "no-cache");
-    res.setHeader("Connection", "keep-alive");
-    res.flushHeaders?.();
-
     const stream = await groq.chat.completions.create({
-      model: "llama-3.3-70b-versatile",
+      model: AI_MODEL,
+      reasoning_effort: "low",
+      max_completion_tokens: 2048,
       stream: true,
       messages: [
         {
@@ -35,24 +58,18 @@ Ask only the question, nothing else.`,
           content: `Start the interview for a ${role} developer`,
         },
       ],
-    });
+    }, { signal: AbortSignal.timeout(30000) });
+    beginStream(res);
 
     for await (const chunk of stream) {
       const text = chunk.choices?.[0]?.delta?.content || "";
-      if (text) res.write(`data: ${text}\n\n`);
+      if (text) writeText(res, text);
     }
 
     res.write("data: [DONE]\n\n");
     res.end();
   } catch (error) {
-    console.error("Interview error:", error);
-
-    if (!res.headersSent) {
-      res.status(500).json({
-        message: "Server error",
-        error: error.message,
-      });
-    }
+    failStream(res, error, "Interview error:");
   }
 };
 
@@ -77,14 +94,12 @@ export const submitAnswer = async (req, res) => {
       });
     }
 
-    res.setHeader("Content-Type", "text/event-stream");
-    res.setHeader("Cache-Control", "no-cache");
-    res.setHeader("Connection", "keep-alive");
-    res.flushHeaders?.();
-
     const stream = await groq.chat.completions.create({
-      model: "llama-3.3-70b-versatile",
+      model: AI_MODEL,
+      reasoning_effort: "low",
+      max_completion_tokens: 2048,
       stream: true,
+      response_format: { type: "json_object" },
       messages: [
         {
           role: "system",
@@ -106,7 +121,8 @@ Question: ${question}
 Candidate Answer: ${answer}`,
         },
       ],
-    });
+    }, { signal: AbortSignal.timeout(30000) });
+    beginStream(res);
 
     let fullFeedback = "";
 
@@ -114,10 +130,17 @@ Candidate Answer: ${answer}`,
       const word = chunk.choices?.[0]?.delta?.content || "";
 
       if (word) {
-        res.write(`data: ${word}\n\n`);
+        writeText(res, word);
         fullFeedback += word;
       }
     }
+
+    const parsed = JSON.parse(fullFeedback.replace(/```json|```/g, "").trim());
+    if (!Number.isFinite(parsed.score) || parsed.score < 1 || parsed.score > 10 ||
+        !["strengths", "weaknesses", "modelAnswer"].every(key => typeof parsed[key] === "string")) {
+      throw new Error("Invalid AI feedback");
+    }
+    fullFeedback = JSON.stringify(parsed);
 
     await Interview.create({
       userId: req.user?._id,
@@ -130,14 +153,7 @@ Candidate Answer: ${answer}`,
     res.write("data: [DONE]\n\n");
     res.end();
   } catch (error) {
-    console.error("Submit error:", error);
-
-    if (!res.headersSent) {
-      res.status(500).json({
-        message: "Server error",
-        error: error.message,
-      });
-    }
+    failStream(res, error, "Submit error:");
   }
 };
 
@@ -174,13 +190,10 @@ export const getHint = async (req, res) => {
       });
     }
 
-    res.setHeader("Content-Type", "text/event-stream");
-    res.setHeader("Cache-Control", "no-cache");
-    res.setHeader("Connection", "keep-alive");
-    res.flushHeaders?.();
-
     const stream = await groq.chat.completions.create({
-      model: "llama-3.3-70b-versatile",
+      model: AI_MODEL,
+      reasoning_effort: "low",
+      max_completion_tokens: 2048,
       stream: true,
       messages: [
         {
@@ -196,24 +209,18 @@ Code:
 ${code || "No code provided"}`,
         },
       ],
-    });
+    }, { signal: AbortSignal.timeout(30000) });
+    beginStream(res);
 
     for await (const chunk of stream) {
       const text = chunk.choices?.[0]?.delta?.content || "";
-      if (text) res.write(`data: ${text}\n\n`);
+      if (text) writeText(res, text);
     }
 
     res.write("data: [DONE]\n\n");
     res.end();
   } catch (error) {
-    console.error("Hint error:", error);
-
-    if (!res.headersSent) {
-      res.status(500).json({
-        message: "Server error",
-        error: error.message,
-      });
-    }
+    failStream(res, error, "Hint error:");
   }
 };
 

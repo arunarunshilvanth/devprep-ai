@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Editor from "@monaco-editor/react";
 import { useAuth } from "../context/AuthContext";
 import problems from "../data/problems.js";
+import { readSse } from "../readSse";
 
 function Problems() {
   const navigate = useNavigate();
@@ -23,9 +24,10 @@ function Problems() {
     setHint("");
     try {
       const response = await fetch(
-        `${import.meta.env.VITE_API_URL}/api/interview/start`,
+        `${import.meta.env.VITE_API_URL}/api/interview/hint`,
         {
           method: "POST",
+          signal: AbortSignal.timeout(90000),
           headers: {
             Authorization: "Bearer " + token,
             "Content-Type": "application/json",
@@ -33,22 +35,9 @@ function Problems() {
           body: JSON.stringify({ description: selected.description, code }),
         },
       );
-      if (!response.body) throw new Error("No response body");
-      const reader = response.body.getReader();
-      const decoder = new TextDecoder();
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        const chunk = decoder.decode(value);
-        const lines = chunk.split("\n");
-        for (const line of lines) {
-          if (line.startsWith("data: ") && line !== "data: [DONE]") {
-            setHint((prev) => prev + line.replace("data: ", ""));
-          }
-        }
-      }
+      await readSse(response, text => setHint(prev => prev + text));
     } catch (err) {
-      console.error("Hint error:", err);
+      setHint(err.message || "Unable to get a hint. Please try again.");
     } finally {
       setHinting(false);
     }

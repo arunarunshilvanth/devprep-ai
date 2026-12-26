@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
+import { readSse } from "../readSse";
 
 function CodingAssistant() {
   // WHY: controls whether chat window is open or closed
@@ -20,6 +21,7 @@ function CodingAssistant() {
         `${import.meta.env.VITE_API_URL}/api/interview/hint`,
         {
           method: "POST",
+          signal: AbortSignal.timeout(90000),
           headers: {
             Authorization: "Bearer " + token,
             "Content-Type": "application/json",
@@ -33,25 +35,9 @@ function CodingAssistant() {
         },
       );
 
-      const reader = res.body.getReader();
-      const decoder = new TextDecoder();
-
-      while (true) {
-        const { done, value } = await reader.read();
-        if (done) break;
-
-        const chunk = decoder.decode(value);
-        const lines = chunk.split("\n");
-
-        for (const line of lines) {
-          if (line.startsWith("data: ") && line !== "data: [DONE]") {
-            const word = line.replace("data: ", "");
-            setResponse((prev) => prev + word);
-          }
-        }
-      }
+      await readSse(res, text => setResponse(prev => prev + text));
     } catch (err) {
-      console.error(err);
+      setResponse(err.message || "Unable to get a hint. Please try again.");
     } finally {
       setLoading(false);
     }
